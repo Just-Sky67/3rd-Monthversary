@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Monthversary #2</title>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fbcfe8 0%, #bae6fd 100%);
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- NEW INTRO SCREEN STYLES --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999; /* Sits on top of everything else initially */
+            cursor: pointer;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        #intro-screen h2 {
+            color: #ffffff;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: normal;
+            animation: pulseText 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes floating {
+            0%, 100% { 
+                transform: translateY(0px); 
+            }
+            50% { 
+                transform: translateY(-20px); 
+            }
+        }
+
+        @keyframes tulipSway {
+            0%, 100% { 
+                transform: translateY(0) rotate(-10deg); 
+            }
+            50% { 
+                transform: translateY(-15px) rotate(10deg); 
+            }
+        }
+
+        @keyframes explodeBox {
+            0% { 
+                transform: scale(1); 
+                opacity: 1; 
+            }
+            20% { 
+                transform: scale(0.85); 
+            } 
+            50% { 
+                transform: scale(1.4); 
+                opacity: 0.7; 
+                filter: blur(2px); 
+            }
+            100% { 
+                transform: scale(2.5); 
+                opacity: 0; 
+                visibility: hidden; 
+            }
+        }
+
+        @keyframes popOut {
+            0% { 
+                transform: translate(0, 0) scale(0); 
+                opacity: 0; 
+            }
+            70% { 
+                transform: translate(calc(var(--tx) * 1.1), calc(var(--ty) * 1.1)) scale(1.1); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--tr)); 
+                opacity: 1; 
+            }
+        }
+
+        @keyframes idleFloat {
+            0%, 100% { 
+                transform: translate(var(--tx), var(--ty)) rotate(var(--tr)); 
+            }
+            50% { 
+                transform: translate(var(--tx), calc(var(--ty) - 15px)) rotate(calc(var(--tr) + 5deg)); 
+            }
+        }
+
+        @keyframes noteAppearance {
+            0% { 
+                transform: translate(-50%, -20%) scale(0.7); 
+                opacity: 0; 
+                filter: blur(10px); 
+            }
+            100% { 
+                transform: translate(-50%, -50%) scale(1); 
+                opacity: 1; 
+                filter: blur(0); 
+            }
+        }
+
+        @keyframes noteFloat {
+            0%, 100% { 
+                transform: translate(-50%, -50%); 
+            }
+            50% { 
+                transform: translate(-50%, -55%); 
+            }
+        }
+
+        /* --- SCREEN 1: THE BIG GIFT --- */
+        #screen1 {
+            position: absolute;
+            width: 100%; 
+            height: 100%;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.8s;
+            z-index: 10;
+        }
+
+        .warp-effect { 
+            transform: scale(5); 
+            opacity: 0; 
+            pointer-events: none; 
+        }
+
+        .tulip { 
+            position: absolute; 
+            font-size: 3.5rem; 
+            animation: tulipSway 4s ease-in-out infinite; 
+        }
+
+        .t1 { top: 10%; left: 10%; }
+        .t2 { top: 15%; right: 10%; animation-delay: 1s; }
+        .t3 { bottom: 15%; left: 12%; animation-delay: 2s; }
+        .t4 { bottom: 10%; right: 12%; animation-delay: 0.5s; }
+
+        .present-container {
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            animation: floating 3.5s ease-in-out infinite; 
+            cursor: pointer;
+        }
+
+        .bow { 
+            width: 50px; 
+            height: 30px; 
+            background: #fff; 
+            border-radius: 50%; 
+            position: absolute; 
+            top: -25px; 
+            z-index: 5; 
+        }
+
+        .bow::before, .bow::after { 
+            content: ""; 
+            position: absolute; 
+            width: 40px; 
+            height: 40px; 
+            background: #fff; 
+            border-radius: 50% 50% 0 50%; 
+            top: -10px; 
+            left: -30px; 
+            transform: rotate(-10deg); 
+        }
+
+        .bow::after { 
+            left: 40px; 
+            border-radius: 50% 50% 50% 0; 
+            transform: rotate(10deg); 
+        }
+
+        .lid { 
+            width: 170px; 
+            height: 40px; 
+            background: #ff99c8; 
+            position: relative; 
+            z-index: 4; 
+            border-radius: 5px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        .lid-ribbon, .box-ribbon { 
+            width: 35px; 
+            height: 100%; 
+            background: #fff; 
+        }
+
+        .gift-box { 
+            width: 150px; 
+            height: 130px; 
+            background: #ffb7d5; 
+            border-radius: 0 0 8px 8px; 
+            position: relative; 
+            top: -5px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        h1 { 
+            margin-top: 40px; 
+            color: #708090; 
+            font-size: 1.1rem; 
+            letter-spacing: 3px; 
+            text-transform: uppercase; 
+        }
+
+        /* --- SCREEN 2: THE 3x3 GAME --- */
+        #screen2 {
+            position: absolute; 
+            width: 100%; 
+            height: 100%;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            opacity: 0; 
+            visibility: hidden; 
+            transition: opacity 1s ease-in; 
+            z-index: 5;
+        }
+
+        .show-screen2 { 
+            opacity: 1 !important; 
+            visibility: visible !important; 
+        }
+
+        #status-text { 
+            color: #64748b; 
+            font-weight: bold; 
+            font-size: 1.2rem; 
+            margin-bottom: 30px; 
+        }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 20px; 
+        }
+
+        .box-wrapper { 
+            position: relative; 
+            width: 90px; 
+            height: 100px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-end; 
+        }
+
+        .mini-lid { 
+            width: 85px; 
+            height: 20px; 
+            background: #ff99c8; 
+            border-radius: 3px; 
+            position: absolute; 
+            top: 25px; 
+            z-index: 4; 
+            transition: 0.5s ease; 
+            display: flex; 
+            justify-content: center; 
+            pointer-events: none; 
+        }
+
+        .mini-box { 
+            width: 75px; 
+            height: 55px; 
+            background: #ffb7d5; 
+            border-radius: 0 0 3px 3px; 
+            position: relative; 
+            z-index: 1; 
+            display: flex; 
+            justify-content: center; 
+            cursor: pointer; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+        }
+
+        .mini-ribbon { 
+            width: 15px; 
+            height: 100%; 
+            background: #fff; 
+        }
+
+        .hidden-item { 
+            position: absolute; 
+            font-size: 2rem; 
+            bottom: 20px; 
+            z-index: 3; 
+            opacity: 0; 
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            pointer-events: none; 
+        }
+
+        .opened .mini-lid { 
+            transform: translateY(-60px) rotate(15deg); 
+            opacity: 0; 
+        }
+
+        .opened .hidden-item { 
+            opacity: 1; 
+            transform: translateY(-40px); 
+        }
+
+        #win-popup {
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%) scale(0.5); 
+            background: white; 
+            padding: 40px; 
+            border-radius: 30px; 
+            text-align: center; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15); 
+            z-index: 100; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            width: 90%; 
+            max-width: 450px; 
+            border: 5px solid #fff5f8;
+        }
+
+        .show-popup { 
+            opacity: 1 !important; 
+            visibility: visible !important; 
+            transform: translate(-50%, -50%) scale(1) !important; 
+        }
+
+        .win-btn { 
+            margin-top: 25px; 
+            padding: 15px 35px; 
+            border: none; 
+            background: #ff99c8; 
+            color: white; 
+            border-radius: 50px; 
+            font-weight: bold; 
+            font-size: 1.1rem; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            box-shadow: 0 5px 15px rgba(255, 153, 200, 0.4); 
+        }
+
+        .win-btn:hover { 
+            background: #ff75b5; 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 20px rgba(255, 153, 200, 0.6); 
+        }
+
+        /* --- SCREEN 3 STYLING --- */
+        .zoom-out-away { 
+            transform: scale(0) !important; 
+            opacity: 0 !important; 
+            transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1), opacity 1.5s !important; 
+        }
+
+        #screen3 {
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            opacity: 0; 
+            visibility: hidden; 
+            z-index: 1; 
+            background: linear-gradient(135deg, #fbcfe8 0%, #bae6fd 100%);
+            transform: scale(2); 
+            transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1), opacity 1.5s;
+        }
+
+        .show-screen3 { 
+            opacity: 1 !important; 
+            visibility: visible !important; 
+            z-index: 200 !important; 
+            transform: scale(1) !important; 
+        }
+
+        .slide-out-left {
+            transform: translateX(-100%) !important;
+            opacity: 0 !important;
+            transition: transform 1s cubic-bezier(0.7, 0, 0.3, 1), opacity 1s !important;
+        }
+
+        .final-present {
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            margin-top: 20px; 
+            animation: floating 4s ease-in-out infinite; 
+            cursor: pointer; 
+            transition: transform 0.3s;
+        }
+
+        .final-present.exploding { 
+            animation: explodeBox 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; 
+        }
+
+        .final-bow { 
+            width: 70px; 
+            height: 40px; 
+            background: #fff; 
+            border-radius: 50%; 
+            position: absolute; 
+            top: -35px; 
+            z-index: 5; 
+        }
+
+        .final-bow::before, .final-bow::after { 
+            content: ""; 
+            position: absolute; 
+            width: 55px; 
+            height: 55px; 
+            background: #fff; 
+            border-radius: 50% 50% 0 50%; 
+            top: -15px; 
+            left: -45px; 
+            transform: rotate(-10deg); 
+        }
+
+        .final-bow::after { 
+            left: 60px; 
+            border-radius: 50% 50% 50% 0; 
+            transform: rotate(10deg); 
+        }
+
+        .final-lid { 
+            width: 220px; 
+            height: 50px; 
+            background: #a3e6ff; 
+            position: relative; 
+            z-index: 4; 
+            border-radius: 6px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        .final-lid-ribbon, .final-box-ribbon { 
+            width: 45px; 
+            height: 100%; 
+            background: #fff; 
+        }
+
+        .final-box { 
+            width: 200px; 
+            height: 180px; 
+            background: #bdefff; 
+            border-radius: 0 0 10px 10px; 
+            position: relative; 
+            top: -5px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        /* --- BURST ITEMS --- */
+        .burst-item { 
+            position: absolute; 
+            font-size: 3.5rem; 
+            opacity: 0; 
+            pointer-events: none; 
+            z-index: 10; 
+            top: 50%; 
+            left: 50%; 
+            margin-left: -1.75rem; 
+            margin-top: -1.75rem; 
+        }
+
+        .burst-item.active { 
+            animation: popOut 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, idleFloat 4s 1.2s ease-in-out infinite; 
+        }
+
+        /* --- SCROLLING NOTE CARD --- */
+        .note-card {
+            position: absolute; 
+            top: 50%; 
+            left: 50%;
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 40px; 
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08); 
+            text-align: center; 
+            width: 85%; 
+            max-width: 420px;
+            max-height: 60vh; 
+            overflow-y: auto;
+            opacity: 0; 
+            z-index: 20; 
+            pointer-events: none; 
+            border: 4px solid #fff;
+            backdrop-filter: blur(5px);
+        }
+
+        .note-card::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .note-card::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .note-card::-webkit-scrollbar-thumb {
+            background: #ffb7d5;
+            border-radius: 10px;
+        }
+
+        .note-card.active {
+            animation: noteAppearance 1s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            pointer-events: auto;
+        }
+
+        /* --- CUTE NEXT SLIDE BUTTON --- */
+        .next-btn { 
+            margin-top: 25px; 
+            padding: 12px 30px; 
+            border: none; 
+            background: #ff99c8; 
+            color: white; 
+            border-radius: 50px; 
+            font-weight: bold; 
+            font-size: 1rem; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            box-shadow: 0 5px 15px rgba(255, 153, 200, 0.4); 
+        }
+
+        .next-btn:hover { 
+            background: #ff75b5; 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(255, 153, 200, 0.6); 
+        }
+
+        /* --- SCREEN 4 (SLIDE 2) STYLING --- */
+        #screen4 {
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            opacity: 0; 
+            visibility: hidden; 
+            z-index: 1; 
+            background: linear-gradient(135deg, #fbcfe8 0%, #bae6fd 100%);
+            transform: translateX(100%); /* Keeps it positioned out to the right side */
+            transition: transform 1s cubic-bezier(0.7, 0, 0.3, 1), opacity 1s;
+        }
+
+        .show-screen4 { 
+            opacity: 1 !important; 
+            visibility: visible !important; 
+            z-index: 250 !important; 
+            transform: translateX(0) !important; /* Slides over beautifully */
+        }
+
+        /* --- HANGING POLAROID STYLES FOR SCREEN 4 --- */
+        .hanging-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .string-top {
+            position: absolute;
+            top: 0;
+            bottom: 55%; 
+            width: 2px;
+            background: #c2b2a2; 
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .string-bottom {
+            position: absolute;
+            top: 55%; 
+            bottom: 0;
+            width: 2px;
+            background: #c2b2a2;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .polaroid-frame {
+            position: relative;
+            background: #ffffff;
+            width: 280px;
+            height: 340px;
+            padding: 18px 18px 45px 18px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            border-radius: 2px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            animation: gentleSway 5s ease-in-out infinite;
+            transform-origin: center top;
+        }
+
+        .polaroid-photo {
+            width: 100%;
+            height: 240px;
+            background: #eaeaea; 
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .polaroid-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+        }
+
+        .polaroid-frame::before {
+            content: "🤎";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.1rem;
+            z-index: 3;
+        }
+
+        .polaroid-frame::after {
+            content: "🤎";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.1rem;
+            z-index: 3;
+        }
+
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(-2deg) translateY(0); }
+            50% { transform: rotate(2deg) translateY(-4px); }
+        }
+
+        .orbiting-item {
+            position: absolute;
+            font-size: 2.5rem;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .flying-tulip {
+            animation: orbitTulip 12s infinite linear;
+        }
+
+        .flying-heart {
+            animation: orbitHeart 15s infinite linear;
+        }
+
+        @keyframes orbitTulip {
+            0% { transform: rotate(0deg) translateX(180px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(180px) rotate(-360deg); }
+        }
+
+        @keyframes orbitHeart {
+            0% { transform: rotate(180deg) translateY(220px) rotate(-180deg); }
+            100% { transform: rotate(540deg) translateY(220px) rotate(-540deg); }
+        }
+
+        /* --- ✨ MOBILE RESPONSIVE FIXES ADDED HERE ✨ --- */
+        @media (max-width: 600px) {
+            #intro-screen h2 { font-size: 0.9rem; }
+            
+            .tulip { font-size: 2.2rem; }
+            .t1 { top: 5%; left: 5%; }
+            .t2 { top: 10%; right: 5%; }
+            .t3 { bottom: 10%; left: 5%; }
+            .t4 { bottom: 5%; right: 5%; }
+
+            .grid { gap: 12px; }
+            .box-wrapper { width: 75px; height: 85px; }
+            .mini-lid { width: 70px; top: 20px; }
+            .mini-box { width: 60px; height: 45px; }
+            
+            #win-popup { padding: 25px 20px; width: 95%; }
+            #win-popup h2 { font-size: 1.3rem; }
+            #win-popup p { font-size: 0.95rem; }
+            .win-btn { padding: 12px 25px; font-size: 1rem; }
+
+            #screen3-title { font-size: 1.6rem; margin-bottom: 50px; }
+            .final-lid { width: 170px; height: 40px; }
+            .final-box { width: 150px; height: 130px; }
+            .final-bow { transform: scale(0.8); top: -25px; }
+            
+            .burst-item { font-size: 2rem; }
+            
+            .note-card { 
+                padding: 25px 20px; 
+                width: 90%; 
+                max-height: 75vh; 
+            }
+            .note-card h2 { font-size: 1.3rem !important; }
+            .note-card p { font-size: 0.9rem !important; line-height: 1.6 !important; }
+            .next-btn { padding: 10px 25px; font-size: 0.9rem; }
+            
+            .polaroid-frame { 
+                width: 240px; 
+                height: 300px; 
+                padding: 15px 15px 35px 15px; 
+            }
+            .polaroid-photo { height: 210px; }
+            
+            .orbiting-item { font-size: 1.8rem; }
+        }
+
+        /* Fix note card height & elements for shorter mobile screens (e.g., viewing horizontally or small phones) */
+        @media (max-height: 700px) {
+            .note-card { max-height: 80vh; }
+            .polaroid-frame { transform: scale(0.85); transform-origin: top center; }
+            #screen3-title { margin-bottom: 30px; }
+            .final-present { transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
+
+    <div id="intro-screen" onclick="dismissIntro()">
+        <h2>click for a surprise</h2>
+    </div>
+
+    <div id="screen1">
+        <div class="tulip t1">🌷</div>
+        <div class="tulip t2">🌷</div>
+        <div class="tulip t3">🌷</div>
+        <div class="tulip t4">🌷</div>
+        
+        <div class="present-container" onclick="startWarp()">
+            <div class="bow"></div>
+            <div class="lid">
+                <div class="lid-ribbon"></div>
+            </div>
+            <div class="gift-box">
+                <div class="box-ribbon"></div>
+            </div>
+            <h1>Tap to Open</h1>
+        </div>
+    </div>
+
+    <div id="screen2">
+        <div id="status-text">Find the 3 Tulips: <span id="count">0</span>/3</div>
+        <div class="grid" id="gameGrid"></div>
+        <div id="win-popup">
+            <h2 style="color: #ff99c8; margin-bottom: 10px;">Congratulations!</h2>
+            <p style="color: #708090; line-height: 1.4;">You found them all! and now enjoy your gift</p>
+            <button class="win-btn" onclick="goToScreen3()">What gift?</button>
+        </div>
+    </div>
+
+    <div id="screen3">
+        <h1 id="screen3-title" style="color: #ff99c8; font-size: 2.5rem; letter-spacing: 5px; margin-bottom: 100px; transition: 0.5s;">🎁 YOUR GIFT 🎁</h1>
+        
+        <div class="final-present" onclick="explodeGift()">
+            <div class="final-bow"></div>
+            <div class="final-lid">
+                <div class="final-lid-ribbon"></div>
+            </div>
+            <div class="final-box">
+                <div class="final-box-ribbon"></div>
+            </div>
+        </div>
+
+        <div class="burst-item" style="--tx: -150px; --ty: -180px; --tr: -15deg;">🌷</div>
+        <div class="burst-item" style="--tx: 150px; --ty: -180px; --tr: 15deg;">🌷</div>
+        <div class="burst-item" style="--tx: -170px; --ty: 150px; --tr: -10deg;">💙</div>
+        <div class="burst-item" style="--tx: 170px; --ty: 150px; --tr: 20deg;">💙</div>
+        <div class="burst-item" style="--tx: 0px; --ty: -260px; --tr: 0deg;">🌷</div>
+        <div class="burst-item" style="--tx: -240px; --ty: 0px; --tr: -25deg;">💙</div>
+        <div class="burst-item" style="--tx: 240px; --ty: 0px; --tr: 25deg;">🌷</div>
+
+        <div class="note-card" id="finalNote">
+            <h2 style="color: #ff99c8; margin-bottom: 15px; font-size: 1.8rem;">Happy 3rd Monthversary!</h2>
+            <p style="color: #708090; line-height: 1.8; font-size: 1.1rem; text-align: left;">
+                HAII BABY!! GOOD MORNIGHT!!!<br><br>
+                HAPPY 3RD MOMTHVERSARY!!!<br><br>
+                I'M SOO HEPII THAT WE'VE MADE IT THIS FARR!!! I CAN'T EVER BE SO MUCH HEPI THAN THIS!!! AAAAAAAA<br><br>
+                A new month have come to our love, 3rd love chapter. May this chapter of our new love make us stronger in bonds, in souls, in love, and in feelings. May the old problems we've been through, we'd learn something from those. THANK YOUU so much for everything you've given me all this time, all of your times, your waits, your love, your thoughts, and most importantly your feelings. I never Thought that I could love someone this balalikiw sobra, all the times we gone through made me the happiest person in the whole world. THANK YOU FOR SHARING SMALL DETAILS, THANK YOU FOR HAVING SOME TIMES WHEN YOU GET REALLY BUSY, THANK YOU FOR TELLING ME EVERYTHING EVEN WHEN ITS HARD. This monthh had so many many best memories. The first time we facetime, the first time we call was this month 🥺 I'm so hepii, it feels like that I'm somehow very close to you. Thank you for all of the amazing things. MAY THIS NEW 3RD MONTH GUIDE US. HARD OR EASY MAY WE STICK TOGETHER LIKE A GLUE GUN, MAYBE WE HAVE A GOLDEN PATH WHERE WE ALWAYS THERE WHENEVER WE NEED ONE ANOTHER 🥺 I LOVE YOU SO MUCH BABY! I LOVE YOU SO SO MUCHH!!! HAPPYY 3 MONTHVERSARYY!!!!!
+            </p>
+            <button class="next-btn" onclick="goToScreen4()">Next ➡️</button>
+        </div>
+    </div>
+
+    <div id="screen4">
+        <div class="hanging-container">
+            <div class="orbiting-item flying-tulip">🌷</div>
+            <div class="orbiting-item flying-heart">💙</div>
+            
+            <div class="string-top"></div>
+            
+            <div class="polaroid-frame">
+                <div class="polaroid-photo">
+                    <img src="pic1.jpg" alt="Our Memory" id="polaroid-img">
+                </div>
+            </div>
+            
+            <div class="string-bottom"></div>
+        </div>
+    </div>
+
+    <script>
+        let foundCount = 0;
+
+        function dismissIntro() {
+            document.getElementById('intro-screen').classList.add('fade-out');
+            
+            const music = document.getElementById('bg-music');
+            music.play().catch(error => {
+                console.log("Audio playback waiting for manual click error workaround:", error);
+            });
+        }
+
+        function startWarp() {
+            document.getElementById('screen1').classList.add('warp-effect');
+            setTimeout(() => {
+                document.getElementById('screen2').classList.add('show-screen2');
+                createGrid();
+            }, 600);
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = ''; 
+            let items = ['🌷', '🌷', '🌷', '❌', '❌', '❌', '❌', '❌', '❌'];
+            items.sort(() => Math.random() - 0.5);
+
+            items.forEach(item => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'box-wrapper';
+                wrapper.innerHTML = `
+                    <div class="hidden-item">${item}</div>
+                    <div class="mini-lid"><div class="mini-ribbon"></div></div>
+                    <div class="mini-box" onclick="checkMatch(this, '${item}')">
+                        <div class="mini-ribbon"></div>
+                    </div>
+                `;
+                grid.appendChild(wrapper);
+            });
+        }
+
+        function checkMatch(el, item) {
+            const wrapper = el.parentElement;
+            
+            if (wrapper.classList.contains('opened')) return;
+            
+            wrapper.classList.add('opened');
+            
+            if (item === '🌷') {
+                foundCount++;
+                document.getElementById('count').innerText = foundCount;
+                if (foundCount === 3) {
+                    setTimeout(() => document.getElementById('win-popup').classList.add('show-popup'), 800);
+                }
+            }
+        }
+
+        function goToScreen3() {
+            document.getElementById('win-popup').classList.remove('show-popup');
+            setTimeout(() => {
+                document.getElementById('screen2').classList.add('zoom-out-away');
+                setTimeout(() => {
+                    document.getElementById('screen2').style.visibility = 'hidden';
+                    document.getElementById('screen3').classList.add('show-screen3');
+                }, 600);
+            }, 300);
+        }
+
+        function explodeGift() {
+            const present = document.querySelector('.final-present');
+            const title = document.getElementById('screen3-title');
+            const burstItems = document.querySelectorAll('.burst-item');
+            const note = document.getElementById('finalNote');
+
+            title.style.opacity = '0';
+            present.classList.add('exploding');
+
+            burstItems.forEach((item, index) => {
+                setTimeout(() => item.classList.add('active'), index * 60);
+            });
+
+            note.classList.add('active');
+        }
+
+        function goToScreen4() {
+            document.getElementById('screen3').classList.add('slide-out-left');
+            document.getElementById('screen4').classList.add('show-screen4');
+            
+            startSlideshow(); 
+        }
+
+        const polaroidPictures = [
+            "pic1.jpg", 
+            "pic2.jpg", 
+            "pic3.jpg", 
+            "pic4.jpg", 
+            "pic5.jpg",
+            "pic6.jpg", 
+            "pic7.jpg", 
+            "pic8.jpg", 
+            "pic9.jpg", 
+            "pic10.jpg"
+        ];
+        
+        let currentPicIndex = 0;
+
+        function startSlideshow() {
+            const imgElement = document.getElementById('polaroid-img');
+            
+            setInterval(() => {
+                currentPicIndex = (currentPicIndex + 1) % polaroidPictures.length;
+                imgElement.src = polaroidPictures[currentPicIndex];
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
